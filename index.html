@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Кто кому должен — делим расходы</title>
+<style>
+  :root{
+    --ink:#1a1a17;
+    --ink-soft:#6b6a63;
+    --ink-faint:#9a998f;
+    --paper:#f6f4ee;
+    --card:#fffefb;
+    --line:#e4e1d6;
+    --line-soft:#efece3;
+    --accent:#1f7a5c;
+    --accent-bg:#e4f2ec;
+    --accent-line:#bfe0d2;
+    --shadow:0 1px 2px rgba(30,28,20,.04);
+    --radius:14px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  html,body{background:var(--paper);}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    color:var(--ink);
+    line-height:1.5;
+    -webkit-font-smoothing:antialiased;
+    padding:24px 16px 64px;
+  }
+  .wrap{max-width:600px;margin:0 auto;}
+
+  header{margin-bottom:26px;}
+  .eyebrow{
+    font-size:12px;letter-spacing:.14em;text-transform:uppercase;
+    color:var(--accent);font-weight:600;margin-bottom:6px;
+  }
+  h1{
+    font-size:30px;font-weight:650;letter-spacing:-.02em;line-height:1.1;
+  }
+  .sub{color:var(--ink-soft);font-size:14px;margin-top:8px;}
+
+  .names{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:18px;}
+  .names label{font-size:11px;color:var(--ink-faint);display:block;margin-bottom:4px;
+    letter-spacing:.04em;text-transform:uppercase;}
+
+  input[type=text],input[type=number]{
+    width:100%;height:40px;border:1px solid var(--line);border-radius:10px;
+    padding:0 12px;font-size:15px;font-family:inherit;color:var(--ink);
+    background:var(--card);transition:border-color .15s,box-shadow .15s;
+  }
+  input:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-bg);}
+  input::placeholder{color:var(--ink-faint);}
+
+  .card{
+    background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+    padding:18px;box-shadow:var(--shadow);
+  }
+
+  .form-top{display:grid;grid-template-columns:1.5fr 1fr;gap:10px;margin-bottom:14px;}
+  .fld label{font-size:11px;color:var(--ink-faint);display:block;margin-bottom:5px;
+    letter-spacing:.04em;text-transform:uppercase;}
+
+  .group{margin-bottom:14px;}
+  .group > span{font-size:11px;color:var(--ink-faint);display:block;margin-bottom:7px;
+    letter-spacing:.04em;text-transform:uppercase;}
+  .pills{display:flex;gap:7px;flex-wrap:wrap;}
+  .pill{
+    height:34px;padding:0 15px;border-radius:17px;font-size:14px;font-family:inherit;
+    border:1px solid var(--line);background:var(--card);color:var(--ink-soft);
+    cursor:pointer;transition:all .13s;
+  }
+  .pill:hover{border-color:var(--ink-faint);}
+  .pill.on{background:var(--accent-bg);color:var(--accent);border-color:var(--accent-line);font-weight:550;}
+
+  .btn{
+    width:100%;height:44px;border:none;border-radius:11px;
+    background:var(--accent);color:#fff;font-size:15px;font-weight:600;font-family:inherit;
+    cursor:pointer;transition:filter .13s,transform .05s;
+    display:flex;align-items:center;justify-content:center;gap:7px;
+  }
+  .btn:hover{filter:brightness(1.06);}
+  .btn:active{transform:scale(.99);}
+  .btn svg{width:17px;height:17px;}
+
+  .list{margin:22px 0;}
+  .empty{text-align:center;color:var(--ink-faint);font-size:14px;padding:26px 0;}
+  .row{
+    display:flex;align-items:center;justify-content:space-between;gap:12px;
+    padding:12px 4px;border-bottom:1px solid var(--line-soft);
+  }
+  .row-info{min-width:0;}
+  .row-desc{font-size:15px;font-weight:550;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .row-meta{font-size:12px;color:var(--ink-soft);margin-top:1px;}
+  .row-right{display:flex;align-items:center;gap:10px;flex-shrink:0;}
+  .row-amt{font-size:15px;font-weight:600;white-space:nowrap;}
+  .del{
+    width:30px;height:30px;border:none;background:transparent;color:var(--ink-faint);
+    cursor:pointer;border-radius:8px;display:flex;align-items:center;justify-content:center;
+    transition:color .13s,background .13s;
+  }
+  .del:hover{color:#c0392b;background:#faeae8;}
+  .del svg{width:16px;height:16px;}
+  .total{
+    display:flex;justify-content:space-between;padding:13px 4px 0;
+    font-size:15px;font-weight:600;
+  }
+
+  .settle{margin-top:26px;}
+  .settle h2{font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-soft);
+    margin-bottom:12px;font-weight:600;}
+  .allset{background:var(--accent-bg);border:1px solid var(--accent-line);border-radius:var(--radius);
+    padding:18px;color:var(--accent);font-size:15px;font-weight:550;text-align:center;}
+  .txfr{
+    display:flex;align-items:center;justify-content:space-between;
+    background:var(--card);border:1px solid var(--line);border-radius:12px;
+    padding:14px 16px;margin-bottom:8px;box-shadow:var(--shadow);
+  }
+  .txfr .who{font-size:15px;display:flex;align-items:center;gap:9px;}
+  .txfr .who b{font-weight:600;}
+  .arrow{color:var(--accent);display:flex;}
+  .arrow svg{width:18px;height:18px;}
+  .txfr .amt{font-size:16px;font-weight:650;color:var(--accent);white-space:nowrap;}
+
+  .reset{margin-top:28px;text-align:center;}
+  .reset button{
+    background:none;border:none;color:var(--ink-faint);font-size:13px;font-family:inherit;
+    cursor:pointer;text-decoration:underline;text-underline-offset:2px;
+  }
+  .reset button:hover{color:#c0392b;}
+
+  @media (max-width:420px){
+    h1{font-size:25px;}
+    .form-top{grid-template-columns:1fr;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">после поездки</div>
+    <h1>Кто кому должен</h1>
+    <p class="sub">Добавляйте траты — расчёт обновляется сам. Данные сохраняются в этом браузере.</p>
+  </header>
+
+  <div class="names" id="nameRow">
+    <div><label>Друг 1</label><input type="text" class="nm" data-idx="0" value="Аня"></div>
+    <div><label>Друг 2</label><input type="text" class="nm" data-idx="1" value="Боря"></div>
+    <div><label>Друг 3</label><input type="text" class="nm" data-idx="2" value="Вика"></div>
+  </div>
+
+  <div class="card">
+    <div class="form-top">
+      <div class="fld"><label>Что за трата</label><input type="text" id="descIn" placeholder="Ужин, такси, отель…"></div>
+      <div class="fld"><label>Сумма</label><input type="number" id="amtIn" placeholder="0" min="0" step="1"></div>
+    </div>
+    <div class="group"><span>Кто заплатил</span><div class="pills" id="payerRow"></div></div>
+    <div class="group"><span>Между кем делится</span><div class="pills" id="splitRow"></div></div>
+    <button class="btn" id="addBtn">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+      Добавить трату
+    </button>
+  </div>
+
+  <div class="list" id="expList"></div>
+
+  <div class="settle" id="settleBox"></div>
+
+  <div class="reset"><button id="resetBtn">Очистить всё</button></div>
+</div>
+
+<script>
+(function(){
+  var KEY = 'split_state_v1';
+  var names = ["Аня","Боря","Вика"];
+  var expenses = [];
+  var payer = 0;
+  var split = [true,true,true];
+
+  var saved = null;
+  try{ saved = JSON.parse(localStorage.getItem(KEY)); }catch(e){}
+  if(saved){
+    if(Array.isArray(saved.names) && saved.names.length===3) names = saved.names;
+    if(Array.isArray(saved.expenses)) expenses = saved.expenses;
+  }
+
+  function save(){
+    try{ localStorage.setItem(KEY, JSON.stringify({names:names, expenses:expenses})); }catch(e){}
+  }
+  function fmt(n){ return Math.round(n).toLocaleString('ru-RU'); }
+  function nm(i){ return names[i] || ('Друг '+(i+1)); }
+
+  document.querySelectorAll('.nm').forEach(function(inp){
+    var i = +inp.getAttribute('data-idx');
+    inp.value = names[i];
+    inp.addEventListener('input', function(){
+      names[i] = inp.value.trim() || ('Друг '+(i+1));
+      renderControls(); renderExpenses(); renderSettle(); save();
+    });
+  });
+
+  function makePill(label, on, cb){
+    var b=document.createElement('button');
+    b.className='pill'+(on?' on':'');
+    b.textContent=label; b.onclick=cb;
+    return b;
+  }
+  function renderControls(){
+    var pr=document.getElementById('payerRow'); pr.innerHTML='';
+    names.forEach(function(_,i){ pr.appendChild(makePill(nm(i), payer===i, function(){ payer=i; renderControls(); })); });
+    var sr=document.getElementById('splitRow'); sr.innerHTML='';
+    names.forEach(function(_,i){ sr.appendChild(makePill(nm(i), split[i], function(){ split[i]=!split[i]; renderControls(); })); });
+  }
+
+  var trashSvg='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M5 7l1 12a2 2 0 002 2h8a2 2 0 002-2l1-12M9 7V4h6v3"/></svg>';
+  var arrowSvg='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
+
+  function renderExpenses(){
+    var box=document.getElementById('expList'); box.innerHTML='';
+    if(expenses.length===0){
+      box.innerHTML='<div class="empty">Пока трат нет — добавьте первую выше</div>';
+      return;
+    }
+    var total=0;
+    expenses.forEach(function(e,idx){
+      total+=e.amt;
+      var who=e.split.map(function(v,i){return v?nm(i):null;}).filter(Boolean).join(', ');
+      var row=document.createElement('div'); row.className='row';
+      row.innerHTML=
+        '<div class="row-info">'+
+          '<div class="row-desc">'+(e.desc||'Трата')+'</div>'+
+          '<div class="row-meta">'+nm(e.payer)+' заплатил · делят: '+who+'</div>'+
+        '</div>'+
+        '<div class="row-right"><div class="row-amt">'+fmt(e.amt)+'</div>'+
+        '<button class="del" aria-label="Удалить">'+trashSvg+'</button></div>';
+      row.querySelector('.del').onclick=function(){ expenses.splice(idx,1); renderExpenses(); renderSettle(); save(); };
+      box.appendChild(row);
+    });
+    var t=document.createElement('div'); t.className='total';
+    t.innerHTML='<span>Всего потрачено</span><span>'+fmt(total)+'</span>';
+    box.appendChild(t);
+  }
+
+  function renderSettle(){
+    var box=document.getElementById('settleBox');
+    if(expenses.length===0){ box.innerHTML=''; return; }
+    var bal=[0,0,0];
+    expenses.forEach(function(e){
+      var members=e.split.map(function(v,i){return v?i:-1;}).filter(function(i){return i>=0;});
+      if(members.length===0) return;
+      var share=e.amt/members.length;
+      bal[e.payer]+=e.amt;
+      members.forEach(function(i){ bal[i]-=share; });
+    });
+    var debt=[],cred=[];
+    bal.forEach(function(b,i){ if(b<-0.5)debt.push({i:i,amt:-b}); else if(b>0.5)cred.push({i:i,amt:b}); });
+    debt.sort(function(a,b){return b.amt-a.amt;});
+    cred.sort(function(a,b){return b.amt-a.amt;});
+    var tx=[],di=0,ci=0;
+    while(di<debt.length&&ci<cred.length){
+      var pay=Math.min(debt[di].amt,cred[ci].amt);
+      tx.push({from:debt[di].i,to:cred[ci].i,amt:pay});
+      debt[di].amt-=pay; cred[ci].amt-=pay;
+      if(debt[di].amt<0.5)di++; if(cred[ci].amt<0.5)ci++;
+    }
+    var h='<h2>Итог расчёта</h2>';
+    if(tx.length===0){
+      h+='<div class="allset">Все в расчёте — никто никому не должен</div>';
+    } else {
+      tx.forEach(function(t){
+        h+='<div class="txfr"><div class="who"><b>'+nm(t.from)+'</b>'+
+           '<span class="arrow">'+arrowSvg+'</span><b>'+nm(t.to)+'</b></div>'+
+           '<div class="amt">'+fmt(t.amt)+'</div></div>';
+      });
+    }
+    box.innerHTML=h;
+  }
+
+  document.getElementById('addBtn').onclick=function(){
+    var d=document.getElementById('descIn');
+    var a=document.getElementById('amtIn');
+    var amt=parseFloat(a.value);
+    if(!amt||amt<=0){ a.focus(); return; }
+    if(!split.some(Boolean)) return;
+    expenses.push({desc:d.value.trim(),amt:amt,payer:payer,split:split.slice()});
+    d.value=''; a.value=''; d.focus();
+    renderExpenses(); renderSettle(); save();
+  };
+  document.getElementById('amtIn').addEventListener('keydown',function(e){
+    if(e.key==='Enter') document.getElementById('addBtn').click();
+  });
+
+  document.getElementById('resetBtn').onclick=function(){
+    if(!confirm('Удалить все траты? Имена останутся.')) return;
+    expenses=[]; renderExpenses(); renderSettle(); save();
+  };
+
+  renderControls(); renderExpenses(); renderSettle();
+})();
+</script>
+</body>
+</html>
